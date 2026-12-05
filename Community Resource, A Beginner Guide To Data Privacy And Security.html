@@ -681,10 +681,14 @@ function renderSection(page, sec, i, opts) {
     </div>
   </details>`;
 }
+function sectionRows(page) {
+  const rank = {easy: 0, medium: 1, advanced: 2};
+  return page.sections.map((sec, i) => ({sec, i})).sort((a, b) => (rank[a.sec.level] || 0) - (rank[b.sec.level] || 0) || a.i - b.i);
+}
 document.getElementById("pages").innerHTML = PAGES.map(page => {
   const adviceCount = page.sections.filter(sec => isAdvice(page, sec)).length;
   const allAdvice = adviceCount === page.sections.length;
-  const body = page.sections.map((sec, i) => renderSection(page, sec, i)).join("");
+  const body = sectionRows(page).map(row => renderSection(page, row.sec, row.i)).join("");
   const lead = allAdvice
     ? "These are tips to read, not settings to change. Check an item when you have read it. Each item links to its source."
     : adviceCount
@@ -1138,10 +1142,10 @@ function progressPdfStreams() {
   function showPage(page) {
     const ids = page.sections.map((_, i) => page.id + ":" + i);
     pageLabel(page.title, doneOf(ids), ids.length);
-    page.sections.forEach((sec, i) => {
-      const id = page.id + ":" + i;
+    sectionRows(page).forEach(row => {
+      const id = page.id + ":" + row.i;
       const state = skips.has(id) ? "skip" : checks.has(id) ? "done" : "off";
-      itemRow(sec.heading, state, sec.level || "easy");
+      itemRow(row.sec.heading, state, row.sec.level || "easy");
     });
   }
   home.forEach(group => {
