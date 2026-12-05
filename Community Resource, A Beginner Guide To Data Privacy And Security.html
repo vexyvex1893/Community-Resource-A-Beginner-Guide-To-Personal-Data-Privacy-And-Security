@@ -258,15 +258,19 @@
     color: #fff; display: grid; place-items: center; cursor: pointer;
   }
   .research-pin svg { width: 16px; height: 16px; display: block; }
-  .research-pin.on { border-color: #f906c7; color: #eea0de; }
+  .research-pin.on { border-color: #E4B4E6; color: #E4B4E6; }
+  .instr-glass {
+    width: 18px; height: 18px; display: inline-block;
+    vertical-align: -4px; margin-right: 8px; color: #fff;
+  }
   .research-home {
     display: block; text-align: center;
     margin: 22px 0 8px; padding: 22px 24px 20px;
-    border: 1px solid #f906c7; border-radius: 12px; background: transparent;
+    border: 1px solid #E4B4E6; border-radius: 12px; background: transparent;
     color: #fff; text-decoration: none;
   }
   .research-home:link, .research-home:visited, .research-home:hover { color: #fff; }
-  .research-home:hover { background: #2c1c26; }
+  .research-home:hover { background: rgba(228, 180, 230, 0.14); }
   .research-home .path-btn-copy { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .research-home strong { font-size: 22px; line-height: 1.25; font-weight: 670; color: #fff; }
   .research-home .path-btn-copy em { font-style: normal; color: #fff; font-size: 16.5px; line-height: 1.5; font-weight: 450; max-width: 78ch; }
@@ -544,8 +548,9 @@
       <div class="notice">
         <h2>Instructions</h2>
         <p>Check off each item when you finish the steps, or when you have read a tip. Items with steps use a Done check. Advice you only read uses a Read check. Each button or category shows how many items you have completed out of the total. The Start Complete Pathway button above Security Categories opens the full list, with filters for the devices, services, and software you use.</p>
-        <p>Double-click a box for a red X if you do not have that device or do not use that service. The red X still counts as complete, and when you come back you can see that you did not actually do those steps. The magnifying glass saves a topic and its sources. Saved Research Topics, at the bottom of this page, lists them.</p>
-        <p>If you want to save your progress, click the Save button in the top left corner. That saves the checkmarks, red X marks, and saved research topics into a copy of this file. Open that saved copy the next time. If the same task appears in two categories, checking it in one category checks it in the other.</p>
+        <p>Double-click an item checkbox if you do not have or use that device or service. It counts that item as complete in the total count, but marks it incomplete for the item.</p>
+        <p><svg class="instr-glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 14.5 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Select the magnifying glass icon to save a topic along with the related source into the Saved Research Topics section at the bottom of this page, as a reminder for what you would like to explore further.</p>
+        <p>Save writes a PDF of every item title, with the box in the state you left it, and a list of your saved research topics. Save again and choose the same PDF to replace it with your latest list. Keep that PDF in case this browser is cleared. Saving does not change the shared original.</p>
         <p>Item titles are color coded to give you an idea of the difficulty and time each item will take before you begin.</p>
         <p class="level-key"><span class="lvl-easy">Easy, only one or several small steps</span><span class="lvl-medium">Medium, takes a few more steps</span><span class="lvl-advanced">Moderate, requires several steps and more time</span></p>
       </div>
@@ -764,7 +769,7 @@ document.getElementById("pages").innerHTML = PAGES.map(page => {
     const chips = group[1].map(pair => `<button type="button" data-filter="${pair[0]}" aria-pressed="false">${pair[1]}</button>`).join("");
     return `<p class="path-label">${group[0]}</p><div class="path-chips">${chips}</div>`;
   }).join("");
-  document.getElementById("pages").insertAdjacentHTML("beforeend", `<article class="walk" id="path"><div class="topbar"><div class="wrap"><a class="back" href="#home">Back</a><p class="count" data-all-count></p></div></div><div class="wrap"><h1>Complete Pathway</h1><p>Choose the devices, services, and software you use. Items stay in order from easiest to the ones that take more time. Tips that apply to everyone stay on the list. A Done check is for a setting with steps. A Read check is for advice you read. Double-click a check for a red X if you do not use that item. It still counts as complete, and you can see later that you did not do the steps. Checking an item here checks it in its category.</p><div class="path-filters">${filters}<div class="path-filter-foot"><button type="button" class="path-clear">Clear Selections</button></div></div>${body}</div></article>`);
+  document.getElementById("pages").insertAdjacentHTML("beforeend", `<article class="walk" id="path"><div class="topbar"><div class="wrap"><a class="back" href="#home">Back</a><p class="count" data-all-count></p></div></div><div class="wrap"><h1>Complete Pathway</h1><p>Choose the devices, services, and software you use. Items stay in order from easiest to the ones that take more time. Tips that apply to everyone stay on the list. A Done check is for a setting with steps. A Read check is for advice you read. Double-click a check if you do not use that item. It counts as complete in the total, and it is marked incomplete for the item. Checking an item here checks it in its category.</p><div class="path-filters">${filters}<div class="path-filter-foot"><button type="button" class="path-clear">Clear Selections</button></div></div>${body}</div></article>`);
   const active = new Set();
   const root = document.getElementById("path");
   function applyFilters() {
@@ -964,30 +969,150 @@ function applyHash() {
   document.querySelectorAll(".walk").forEach(el => el.classList.toggle("on", el.id === id));
 }
 function placeBar() {}
-function savedFile() {
-  const state = {saveId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), checks: [...checks].sort(), skips: [...skips].sort(), research: research.slice()};
-  const json = JSON.stringify(state).replace(/</g, "\\u003c");
-  const block = '<script id="handbook-state">window.HANDBOOK_STATE=' + json + ';</' + 'script>';
-  const html = SOURCE.replace(/<script id="handbook-state">[\s\S]*?<\/script>/, block);
-  if (html === SOURCE) throw new Error("state");
-  return {html, state};
+function pdfText(s) {
+  return String(s).replace(/[^\x20-\x7E]/g, "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function wrapPdf(s, max) {
+  const words = String(s).replace(/[^\x20-\x7E]/g, "").split(" ");
+  const lines = [];
+  let cur = "";
+  words.forEach(word => {
+    const next = cur ? cur + " " + word : word;
+    if (next.length > max && cur) { lines.push(cur); cur = word; }
+    else cur = next;
+  });
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [""];
+}
+function progressPdfStreams() {
+  const pages = [];
+  let cmds = [];
+  let y = 740;
+  function finishPage() {
+    pages.push(cmds.join("\n"));
+    cmds = [];
+    y = 740;
+  }
+  function room(h) {
+    if (y - h < 54) finishPage();
+  }
+  function write(str, size, font, x) {
+    cmds.push("BT /" + font + " " + size + " Tf 0 0 0 rg 1 0 0 1 " + x + " " + y + " Tm (" + pdfText(str) + ") Tj ET");
+  }
+  function gap(n) { y -= n; }
+  function paragraph(str, size, x, width) {
+    wrapPdf(str, width).forEach(ln => {
+      room(size + 5);
+      write(ln, size, "F1", x);
+      y -= size + 5;
+    });
+  }
+  function heading(str) {
+    room(24);
+    y -= 8;
+    write(str, 13, "F2", 54);
+    y -= 18;
+  }
+  function itemRow(title, state) {
+    const lines = wrapPdf(title, 78);
+    room(16);
+    const top = y;
+    const s = 9;
+    const b = top - 1;
+    cmds.push("0 0 0 RG 0.9 w 54 " + b + " " + s + " " + s + " re S");
+    if (state === "done") {
+      cmds.push("0.05 0.45 0.12 RG 1.3 w 56 " + (b + 3.2) + " m 58 " + (b + 1.4) + " l 61.5 " + (b + 7) + " l S");
+    } else if (state === "skip") {
+      cmds.push("0.72 0.14 0.1 RG 1.15 w 56 " + (b + 2) + " m 61 " + (b + 7) + " l S");
+      cmds.push("61 " + (b + 2) + " m 56 " + (b + 7) + " l S");
+    }
+    lines.forEach((ln, i) => {
+      if (i) room(15);
+      write(ln, 11, "F1", 70);
+      y -= 15;
+    });
+  }
+  room(28);
+  write("Community Resource Progress", 16, "F2", 54);
+  y -= 22;
+  paragraph("Empty box: not done. Check: done. X: you do not use this device or service. An X counts as complete in the total and is marked incomplete for the item.", 10, 54, 95);
+  gap(6);
+  PAGES.forEach(page => {
+    heading(page.title);
+    page.sections.forEach((sec, i) => {
+      const id = page.id + ":" + i;
+      const state = skips.has(id) ? "skip" : checks.has(id) ? "done" : "off";
+      itemRow(sec.heading, state);
+    });
+  });
+  heading("Saved Research Topics");
+  const saved = research.filter(id => valid.has(id));
+  if (!saved.length) paragraph("None saved.", 11, 54, 90);
+  else saved.forEach(id => {
+    const parts = id.split(":");
+    const page = PAGES.find(item => item.id === parts[0]);
+    const sec = page.sections[Number(parts[1])];
+    room(18);
+    write(sec.heading, 12, "F2", 54);
+    y -= 16;
+    paragraph(page.title, 10, 54, 90);
+    const links = [];
+    if (sec.href) links.push(sec.name + ": " + sec.href);
+    (sec.also || []).forEach(pair => links.push(pair[1] + ": " + pair[0]));
+    links.forEach(link => paragraph(link, 10, 54, 90));
+    gap(6);
+  });
+  pages.push(cmds.join("\n"));
+  return pages;
+}
+function progressPdfBytes() {
+  const streams = progressPdfStreams();
+  const objs = [];
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  const kids = [];
+  let n = 5;
+  const pages = streams.map(stream => {
+    const contentId = n++;
+    const pageId = n++;
+    kids.push(pageId);
+    return {contentId: contentId, pageId: pageId, stream: stream};
+  });
+  objs[2] = "<< /Type /Pages /Kids [" + kids.map(id => id + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  pages.forEach(page => {
+    objs[page.contentId] = "<< /Length " + page.stream.length + " >>\nstream\n" + page.stream + "\nendstream";
+    objs[page.pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents " + page.contentId + " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>";
+  });
+  let out = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let i = 1; i < objs.length; i++) {
+    offsets[i] = out.length;
+    out += i + " 0 obj\n" + objs[i] + "\nendobj\n";
+  }
+  const xref = out.length;
+  out += "xref\n0 " + objs.length + "\n";
+  out += "0000000000 65535 f \n";
+  for (let i = 1; i < objs.length; i++) out += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  return new TextEncoder().encode(out);
 }
 document.getElementById("save-btn").addEventListener("click", async () => {
   const btn = document.getElementById("save-btn");
   btn.disabled = true;
   const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  const name = "Community Resource Progress.pdf";
   try {
-    const built = savedFile();
-    const blob = new Blob([built.html], {type: "text/html;charset=utf-8"});
-    const file = new File([blob], "Community Resource, A Beginner Guide To Data Privacy And Security.html", {type: "text/html"});
+    const blob = new Blob([progressPdfBytes()], {type: "application/pdf"});
+    const file = new File([blob], name, {type: "application/pdf"});
     let doneSave = false;
     if (mobile && navigator.share && navigator.canShare && navigator.canShare({files: [file]})) {
-      await navigator.share({files: [file], title: "Community Resource: A Beginner Guide To Data Privacy And Security"});
+      await navigator.share({files: [file], title: "Community Resource Progress"});
       doneSave = true;
     } else if (!mobile && window.showSaveFilePicker) {
       const handle = await window.showSaveFilePicker({
-        suggestedName: "Community Resource, A Beginner Guide To Data Privacy And Security.html",
-        types: [{description: "HTML document", accept: {"text/html": [".html"]}}]
+        suggestedName: name,
+        types: [{description: "PDF", accept: {"application/pdf": [".pdf"]}}]
       });
       const writable = await handle.createWritable();
       await writable.write(blob);
@@ -998,14 +1123,12 @@ document.getElementById("save-btn").addEventListener("click", async () => {
       const a = document.createElement("a");
       const url = URL.createObjectURL(blob);
       a.href = url;
-      a.download = "Community Resource, A Beginner Guide To Data Privacy And Security.html";
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
-    saveId = built.state.saveId;
-    persist();
     btn.textContent = "Saved";
   } catch (err) {
     btn.textContent = (err && err.name === "AbortError") ? "Save" : "Try again";
