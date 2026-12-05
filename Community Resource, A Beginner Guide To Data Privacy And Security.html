@@ -1169,7 +1169,7 @@ function progressPdfStreams() {
     const h = 16 + wrapped.length * 13;
     room(h + 6);
     const y = top - h;
-    paint(pill, pillEdge, left, y, width, h, 8);
+    paint(researchFill, researchEdge, left, y, width, h, 8);
     let ty = top - 16;
     wrapped.forEach(line => {
       say(line.text, line.size, line.font, left + 14, ty, line.color);
