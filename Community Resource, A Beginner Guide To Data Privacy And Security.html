@@ -49,6 +49,7 @@
     border: 0; border-radius: 999px;
     background: var(--lime); color: var(--ink);
     font: 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 750;
+    white-space: nowrap;
     cursor: pointer;
   }
   #save-btn:disabled { opacity: .6; }
@@ -516,7 +517,7 @@
 </style>
 </head>
 <body>
-<button type="button" id="save-btn">Save</button>
+<button type="button" id="save-btn">Save PDF</button>
 <div class="edition"><p class="edition-pill">12/4/2026</p><p class="edition-pill">Version 1</p></div>
 <script id="handbook-state">window.HANDBOOK_STATE={"saveId":"","checks":[]};</script>
 <main id="home">
@@ -550,7 +551,7 @@
         <p>Check off each item when you finish the steps, or when you have read a tip. Items with steps use a Done check. Advice you only read uses a Read check. Each button or category shows how many items you have completed out of the total. The Start Complete Pathway button above Security Categories opens the full list, with filters for the devices, services, and software you use.</p>
         <p>Double-click an item checkbox if you do not have or use that device or service. It counts that item as complete in the total count, but marks it incomplete for the item.</p>
         <p><svg class="instr-glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 14.5 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Select the magnifying glass icon to save a topic along with the related source into the Saved Research Topics section at the bottom of this page, as a reminder for what you would like to explore further.</p>
-        <p>Save writes a PDF of every item title, with the box in the state you left it, and a list of your saved research topics. Save again and choose the same PDF to replace it with your latest list. Keep that PDF in case this browser is cleared. Saving does not change the shared original.</p>
+        <p>This document automatically saves your progress. Clearing browser data can erase the progress you have recorded. Select the Save PDF button in the top left corner of the screen to save a simplified, complete list of security items with their current progress status, as well as a list of the research items you have saved.</p>
         <p>Item titles are color coded to give you an idea of the difficulty and time each item will take before you begin.</p>
         <p class="level-key"><span class="lvl-easy">Easy, only one or several small steps</span><span class="lvl-medium">Medium, takes a few more steps</span><span class="lvl-advanced">Moderate, requires several steps and more time</span></p>
       </div>
@@ -1131,10 +1132,10 @@ document.getElementById("save-btn").addEventListener("click", async () => {
     }
     btn.textContent = "Saved";
   } catch (err) {
-    btn.textContent = (err && err.name === "AbortError") ? "Save" : "Try again";
+    btn.textContent = (err && err.name === "AbortError") ? "Save PDF" : "Try again";
   }
   btn.disabled = false;
-  setTimeout(() => { btn.textContent = "Save"; }, 2200);
+  setTimeout(() => { btn.textContent = "Save PDF"; }, 2200);
 });
 window.addEventListener("hashchange", () => { applyHash(); window.scrollTo(0, 0); });
 window.addEventListener("resize", placeBar);
