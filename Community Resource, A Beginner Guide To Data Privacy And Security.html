@@ -222,16 +222,63 @@
   }
   .tile.span3:hover { background: #453a68; }
   .tile.span3.is-done { border-color: var(--low); background: #2a2a2a; }
+  .item-tools { display: flex; align-items: center; gap: 2px; flex: none; }
   .tick {
     display: flex; align-items: center; justify-content: center; gap: 8px;
-    min-width: 44px; min-height: 44px; cursor: pointer; color: var(--text); font-weight: 680;
+    min-width: 44px; min-height: 44px; cursor: pointer; color: #fff; font-weight: 680;
   }
-  .tick input { width: 22px; height: 22px; margin: 0; accent-color: #c8ff22; }
-  .tick { color: #fff; }
-  .tick.advice { color: #fff; }
-  .tick.advice input { accent-color: #fff; }
-  .read-plain .tick.advice { color: #fff; }
-  .read-plain .tick.advice input { accent-color: #fff; }
+  .tick.advice, .read-plain .tick.advice { color: #fff; }
+  .mark {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-width: 44px; min-height: 44px; padding: 0 4px;
+    border: 0; background: transparent; cursor: pointer;
+    color: #fff; font: inherit; font-weight: 680;
+  }
+  .mark .box {
+    width: 22px; height: 22px; box-sizing: border-box;
+    border: 2px solid #fff; border-radius: 4px;
+    display: grid; place-items: center;
+  }
+  .mark.is-done .box { background: #c8ff22; border-color: #c8ff22; }
+  .mark.is-done .box::before {
+    content: "";
+    width: 5px; height: 9px;
+    border: solid #181818; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .mark.is-skip .box { border-color: #d12e22; background: transparent; }
+  .mark.is-skip .box::before {
+    content: "\00d7";
+    color: #d12e22;
+    font-size: 20px; font-weight: 700; line-height: 1;
+  }
+  .research-pin {
+    flex: none; width: 36px; height: 36px; padding: 0;
+    border-radius: 999px; border: 1px solid #9CA3AF; background: #2a2a2a;
+    color: #fff; display: grid; place-items: center; cursor: pointer;
+  }
+  .research-pin svg { width: 16px; height: 16px; display: block; }
+  .research-pin.on { border-color: #c8ff22; color: #c8ff22; }
+  .research-home {
+    display: block; text-align: center;
+    margin: 22px 0 8px; padding: 22px 24px 20px;
+    border: 1px solid #9CA3AF; border-radius: 12px; background: #2a2a2a;
+    color: #fff; text-decoration: none;
+  }
+  .research-home:link, .research-home:visited, .research-home:hover { color: #fff; }
+  .research-home:hover { background: #323232; }
+  .research-home .path-btn-copy { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .research-home strong { font-size: 22px; line-height: 1.25; font-weight: 670; }
+  .research-home em { font-style: normal; color: #dedede; font-size: 16.5px; line-height: 1.5; font-weight: 450; max-width: 78ch; }
+  .research-list { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .research-bubble {
+    background: #2a2a2a; border: 1px solid #9CA3AF; border-radius: 16px;
+    padding: 16px 18px 8px; color: #fff;
+  }
+  .research-bubble h2 { margin: 0 0 10px; font-size: 20px; color: #fff; }
+  .research-bubble .kicker { margin: 0 0 8px; }
+  .research-bubble .sources { margin: 0; }
+  .research-empty { color: #bdbdbd; margin: 18px 0 0; }
   .path-btn {
     display: block; text-align: center;
     margin: 0 0 28px; padding: 22px 24px 20px;
@@ -497,7 +544,8 @@
       <div class="notice">
         <h2>Instructions</h2>
         <p>Check off each item when you finish the steps, or when you have read a tip. Items with steps use a Done check. Advice you only read uses a Read check. Each button or category shows how many items you have completed out of the total. The Start Complete Pathway button above Security Categories opens the full list, with filters for the devices, services, and software you use.</p>
-        <p>If you want to save your progress, click the Save button in the top left corner. That saves the checkmarks you have selected into a copy of this file. Open that saved copy the next time. If the same task appears in two categories, checking it in one category checks it in the other.</p>
+        <p>Double-click a box for a red X if you do not have that device or do not use that service. The red X still counts as complete, and when you come back you can see that you did not actually do those steps. The magnifying glass saves a topic and its sources. Saved Research Topics, at the bottom of this page, lists them.</p>
+        <p>If you want to save your progress, click the Save button in the top left corner. That saves the checkmarks, red X marks, and saved research topics into a copy of this file. Open that saved copy the next time. If the same task appears in two categories, checking it in one category checks it in the other.</p>
         <p>Item titles are color coded to give you an idea of the difficulty and time each item will take before you begin.</p>
         <p class="level-key"><span class="lvl-easy">Easy, only one or several small steps</span><span class="lvl-medium">Medium, takes a few more steps</span><span class="lvl-advanced">Moderate, requires several steps and more time</span></p>
       </div>
@@ -552,6 +600,8 @@
         <a class="tile human" href="#presence"><span class="ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8" fill="none" stroke="#7FA2C4" stroke-width="1.7"/><path d="M16 8v8l5 3" stroke="#7FA2C4" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Online Presence And Alerts</strong><em>Breach check and sign-in alerts</em></span></a>
       </div>
     </details>
+
+    <a class="research-home" href="#research"><span class="path-btn-copy"><strong>Saved Research Topics</strong><em>Topics and sources you marked to read later</em></span></a>
   </div>
 </main>
 <div id="pages"></div>
@@ -571,8 +621,10 @@ function renderSection(page, sec, i, opts) {
   const extra = (sec.also || []).map(a => `<p class="src">Source: <a href="${escapeHtml(a[0])}">${escapeHtml(a[1])}</a></p>`).join("");
   const advice = isAdvice(page, sec);
   const plain = page.id === "encryption" && advice ? " read-plain" : "";
-  const mark = advice ? "read" : "done";
-  const tick = `<label class="tick${advice ? " advice" : ""}" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()"><input type="checkbox" data-setting="${escapeHtml(sid)}" aria-label="Mark ${escapeHtml(sec.heading)} ${mark}"><span>${advice ? "Read" : "Done"}</span></label>`;
+  const word = advice ? "Read" : "Done";
+  const pin = `<button type="button" class="research-pin" data-research="${escapeHtml(sid)}" aria-pressed="false" aria-label="Save ${escapeHtml(sec.heading)} for research" title="Save this topic and its sources for later"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 14.5 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+  const tick = `<button type="button" class="mark tick${advice ? " advice" : ""}" data-setting="${escapeHtml(sid)}" aria-pressed="false" aria-label="Mark ${escapeHtml(sec.heading)} ${word}" title="Click for a check. Double-click for a red X if you do not use this"><span class="box" aria-hidden="true"></span><span>${word}</span></button>`;
+  const controls = `<span class="item-tools">${pin}${tick}</span>`;
   const source = `<p class="src">Source: <a href="${escapeHtml(sec.href)}">${escapeHtml(sec.name)}</a></p>`;
   const purpose = sec.purpose ? `<p class="purpose">${escapeHtml(sec.purpose)}</p>` : "";
   const harm = sec.warn ? `<p class="harm"><b>Before you start</b> ${escapeHtml(sec.warn)}</p>` : "";
@@ -584,7 +636,7 @@ function renderSection(page, sec, i, opts) {
     return `<details class="item${plain}">
       <summary>
         ${summaryMain}
-        ${tick}
+        ${controls}
       </summary>
       <div class="item-body">
         ${purpose}
@@ -599,7 +651,7 @@ function renderSection(page, sec, i, opts) {
     return `<section class="advice-item${plain}">
       <div class="advice-head">
         ${heading}
-        ${tick}
+        ${controls}
       </div>
       ${purpose}
       ${harm}
@@ -612,7 +664,7 @@ function renderSection(page, sec, i, opts) {
   return `<details class="item">
     <summary>
       ${summaryMain}
-      ${tick}
+      ${controls}
     </summary>
     <div class="item-body">
       ${purpose}
@@ -712,7 +764,7 @@ document.getElementById("pages").innerHTML = PAGES.map(page => {
     const chips = group[1].map(pair => `<button type="button" data-filter="${pair[0]}" aria-pressed="false">${pair[1]}</button>`).join("");
     return `<p class="path-label">${group[0]}</p><div class="path-chips">${chips}</div>`;
   }).join("");
-  document.getElementById("pages").insertAdjacentHTML("beforeend", `<article class="walk" id="path"><div class="topbar"><div class="wrap"><a class="back" href="#home">Back</a><p class="count" data-all-count></p></div></div><div class="wrap"><h1>Complete Pathway</h1><p>Choose the devices, services, and software you use. Items stay in order from easiest to the ones that take more time. Tips that apply to everyone stay on the list. A Done check is for a setting with steps. A Read check is for advice you read. Checking an item here checks it in its category.</p><div class="path-filters">${filters}<div class="path-filter-foot"><button type="button" class="path-clear">Clear Selections</button></div></div>${body}</div></article>`);
+  document.getElementById("pages").insertAdjacentHTML("beforeend", `<article class="walk" id="path"><div class="topbar"><div class="wrap"><a class="back" href="#home">Back</a><p class="count" data-all-count></p></div></div><div class="wrap"><h1>Complete Pathway</h1><p>Choose the devices, services, and software you use. Items stay in order from easiest to the ones that take more time. Tips that apply to everyone stay on the list. A Done check is for a setting with steps. A Read check is for advice you read. Double-click a check for a red X if you do not use that item. It still counts as complete, and you can see later that you did not do the steps. Checking an item here checks it in its category.</p><div class="path-filters">${filters}<div class="path-filter-foot"><button type="button" class="path-clear">Clear Selections</button></div></div>${body}</div></article>`);
   const active = new Set();
   const root = document.getElementById("path");
   function applyFilters() {
@@ -744,19 +796,30 @@ document.getElementById("pages").innerHTML = PAGES.map(page => {
   });
 })();
 
-const KEY = "home-security-handbook-v18";
-const embedded = window.HANDBOOK_STATE || {saveId: "", checks: []};
+document.getElementById("pages").insertAdjacentHTML("beforeend", `<article class="walk" id="research"><div class="topbar"><div class="wrap"><a class="back" href="#home">Back</a></div></div><div class="wrap"><h1>Saved Research Topics</h1><p>These are topics you marked with the magnifying glass. Each bubble is the topic and the sources cited for it. Saving the file keeps this list in your copy.</p><div id="research-list"></div></div></article>`);
+
+const KEY = "home-security-handbook-v19";
+const embedded = window.HANDBOOK_STATE || {saveId: "", checks: [], skips: [], research: []};
 let saveId = typeof embedded.saveId === "string" ? embedded.saveId : "";
 let checks = new Set(Array.isArray(embedded.checks) ? embedded.checks : []);
+let skips = new Set(Array.isArray(embedded.skips) ? embedded.skips : []);
+let research = Array.isArray(embedded.research) ? embedded.research.slice() : [];
 try {
   const local = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (local && local.saveId === saveId && Array.isArray(local.checks)) checks = new Set(local.checks);
+  if (local && local.saveId === saveId) {
+    if (Array.isArray(local.checks)) checks = new Set(local.checks);
+    if (Array.isArray(local.skips)) skips = new Set(local.skips);
+    if (Array.isArray(local.research)) research = local.research.slice();
+  }
 } catch (e) {}
 const valid = new Set();
 PAGES.forEach(page => page.sections.forEach((_, i) => valid.add(page.id + ":" + i)));
 checks = new Set([...checks].filter(id => valid.has(id)));
+skips = new Set([...skips].filter(id => valid.has(id)));
+research = research.filter(id => valid.has(id));
 [["android:1", "scan:1"], ["windows:4", "scan:0"], ["wifi:1", "smartdevices:1"]].forEach(group => {
-  if (group.some(id => checks.has(id))) group.forEach(id => checks.add(id));
+  if (group.some(id => skips.has(id))) group.forEach(id => { checks.add(id); skips.add(id); });
+  else if (group.some(id => checks.has(id))) group.forEach(id => checks.add(id));
 });
 
 document.querySelectorAll("#home a.tile").forEach(a => {
@@ -777,12 +840,23 @@ function progress(pageId) {
   return {n, total: ids.length, all: ids.length > 0 && n === ids.length};
 }
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify({saveId, checks: [...checks]})); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({saveId, checks: [...checks], skips: [...skips], research})); } catch (e) {}
 }
 function paint() {
-  document.querySelectorAll("[data-setting]").forEach(input => {
-    input.checked = checks.has(input.dataset.setting);
+  document.querySelectorAll(".mark").forEach(btn => {
+    const id = btn.dataset.setting;
+    const skip = skips.has(id);
+    const done = checks.has(id) && !skip;
+    btn.classList.toggle("is-done", done);
+    btn.classList.toggle("is-skip", skip);
+    btn.setAttribute("aria-pressed", (done || skip) ? "true" : "false");
   });
+  document.querySelectorAll(".research-pin").forEach(btn => {
+    const on = research.indexOf(btn.dataset.research) !== -1;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  renderResearchList();
   document.querySelectorAll(".tile-count").forEach(el => {
     const p = progress(el.dataset.page);
     el.textContent = p.n + "/" + p.total;
@@ -820,15 +894,69 @@ function sameIds(id) {
   const group = SAME.find(g => g.indexOf(id) !== -1);
   return group || [id];
 }
-document.addEventListener("change", (e) => {
-  const setting = e.target.closest && e.target.closest("[data-setting]");
-  if (setting) {
-    const ids = sameIds(setting.dataset.setting);
-    ids.forEach(id => { if (setting.checked) checks.add(id); else checks.delete(id); });
+function setMark(id, mode) {
+  sameIds(id).forEach(sid => {
+    checks.delete(sid);
+    skips.delete(sid);
+    if (mode === "done" || mode === "skip") checks.add(sid);
+    if (mode === "skip") skips.add(sid);
+  });
+  persist();
+  paint();
+}
+let markTimer = 0;
+let markId = "";
+document.addEventListener("click", (e) => {
+  const pin = e.target.closest && e.target.closest(".research-pin");
+  if (pin) {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = pin.dataset.research;
+    const at = research.indexOf(id);
+    if (at === -1) research.push(id);
+    else research.splice(at, 1);
     persist();
     paint();
+    return;
   }
+  const mark = e.target.closest && e.target.closest(".mark");
+  if (!mark) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const id = mark.dataset.setting;
+  if (markTimer && markId === id) {
+    window.clearTimeout(markTimer);
+    markTimer = 0;
+    setMark(id, "skip");
+    return;
+  }
+  markId = id;
+  markTimer = window.setTimeout(() => {
+    markTimer = 0;
+    const skip = skips.has(id);
+    const done = checks.has(id) && !skip;
+    setMark(id, (done || skip) ? "off" : "done");
+  }, 280);
 });
+function renderResearchList() {
+  const host = document.getElementById("research-list");
+  if (!host) return;
+  const ids = research.filter(id => valid.has(id));
+  if (!ids.length) {
+    host.innerHTML = '<p class="research-empty">No topics yet. Use the magnifying glass on an item to save it here.</p>';
+    return;
+  }
+  host.innerHTML = ids.map(id => {
+    const parts = id.split(":");
+    const page = PAGES.find(item => item.id === parts[0]);
+    const sec = page.sections[Number(parts[1])];
+    const links = [];
+    if (sec.href) links.push([sec.href, sec.name]);
+    (sec.also || []).forEach(pair => links.push(pair));
+    const list = links.map(pair => '<li><a href="' + escapeHtml(pair[0]) + '">' + escapeHtml(pair[1]) + '</a></li>').join("");
+    return '<section class="research-bubble"><p class="kicker">' + escapeHtml(page.title) + '</p><h2>' + escapeHtml(sec.heading) + '</h2><ul class="sources">' + list + '</ul></section>';
+  }).join("");
+}
 function applyHash() {
   const id = (location.hash || "").replace(/^#/, "");
   const on = !!(id && id !== "home" && document.getElementById(id));
@@ -837,7 +965,7 @@ function applyHash() {
 }
 function placeBar() {}
 function savedFile() {
-  const state = {saveId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), checks: [...checks].sort()};
+  const state = {saveId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), checks: [...checks].sort(), skips: [...skips].sort(), research: research.slice()};
   const json = JSON.stringify(state).replace(/</g, "\\u003c");
   const block = '<script id="handbook-state">window.HANDBOOK_STATE=' + json + ';</' + 'script>';
   const html = SOURCE.replace(/<script id="handbook-state">[\s\S]*?<\/script>/, block);
