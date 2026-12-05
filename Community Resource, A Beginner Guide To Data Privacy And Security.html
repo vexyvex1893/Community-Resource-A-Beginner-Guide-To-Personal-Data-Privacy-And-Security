@@ -986,85 +986,199 @@ function wrapPdf(s, max) {
   return lines.length ? lines : [""];
 }
 function progressPdfStreams() {
-  const pages = [];
+  const ink = "0.094 0.094 0.094";
+  const text = "0.949 0.949 0.949";
+  const sub = "0.894 0.894 0.894";
+  const muted = "0.639 0.639 0.639";
+  const body = "0.871 0.871 0.871";
+  const orange = "1.000 0.549 0.165";
+  const lime = "0.784 1.000 0.133";
+  const easy = "0.239 0.863 0.416";
+  const mid = "0.941 0.824 0.290";
+  const high = "0.820 0.180 0.133";
+  const low = "0.059 0.659 0.290";
+  const edge = "0.204 0.204 0.204";
+  const panel = "0.110 0.110 0.110";
+  const card = "0.125 0.125 0.125";
+  const pill = "0.165 0.165 0.165";
+  const pillEdge = "0.612 0.639 0.686";
+  const pillText = "0.839 0.839 0.839";
+  const researchFill = "0.133 0.102 0.188";
+  const researchEdge = "0.788 0.714 0.949";
+  const pagesOut = [];
   let cmds = [];
-  let y = 740;
-  function finishPage() {
-    pages.push(cmds.join("\n"));
+  let top = 748;
+  const left = 36;
+  const width = 540;
+  function num(v) { return (Math.round(v * 100) / 100).toString(); }
+  function rounded(x, y, w, h, r) {
+    const k = r * 0.5522847498;
+    return [
+      num(x + r), num(y), "m",
+      num(x + w - r), num(y), "l",
+      num(x + w - r + k), num(y), num(x + w), num(y + r - k), num(x + w), num(y + r), "c",
+      num(x + w), num(y + h - r), "l",
+      num(x + w), num(y + h - r + k), num(x + w - r + k), num(y + h), num(x + w - r), num(y + h), "c",
+      num(x + r), num(y + h), "l",
+      num(x + r - k), num(y + h), num(x), num(y + h - r + k), num(x), num(y + h - r), "c",
+      num(x), num(y + r), "l",
+      num(x), num(y + r - k), num(x + r - k), num(y), num(x + r), num(y), "c",
+      "h"
+    ].join(" ");
+  }
+  function paint(fill, stroke, x, y, w, h, r) {
+    cmds.push(fill + " rg " + stroke + " RG 0.8 w " + rounded(x, y, w, h, r) + " B");
+  }
+  function nextPage() {
+    pagesOut.push(cmds.join("\n"));
     cmds = [];
-    y = 740;
+    top = 748;
   }
   function room(h) {
-    if (y - h < 54) finishPage();
+    if (top - h < 40) nextPage();
   }
-  function write(str, size, font, x) {
-    cmds.push("BT /" + font + " " + size + " Tf 0 0 0 rg 1 0 0 1 " + x + " " + y + " Tm (" + pdfText(str) + ") Tj ET");
+  function say(str, size, font, x, y, color) {
+    cmds.push("BT /" + font + " " + size + " Tf " + color + " rg 1 0 0 1 " + num(x) + " " + num(y) + " Tm (" + pdfText(str) + ") Tj ET");
   }
-  function gap(n) { y -= n; }
-  function paragraph(str, size, x, width) {
-    wrapPdf(str, width).forEach(ln => {
-      room(size + 5);
-      write(ln, size, "F1", x);
-      y -= size + 5;
-    });
+  function center(str, size, font, y, color) {
+    const x = (612 - str.length * size * 0.5) / 2;
+    say(str, size, font, x, y, color);
   }
-  function heading(str) {
-    room(24);
-    y -= 8;
-    write(str, 13, "F2", 54);
-    y -= 18;
+  function levelColor(level) {
+    if (level === "advanced") return orange;
+    if (level === "medium") return mid;
+    return easy;
   }
-  function itemRow(title, state) {
-    const lines = wrapPdf(title, 78);
-    room(16);
-    const top = y;
-    const s = 9;
-    const b = top - 1;
-    cmds.push("0 0 0 RG 0.9 w 54 " + b + " " + s + " " + s + " re S");
+  function doneOf(ids) {
+    return ids.filter(id => checks.has(id)).length;
+  }
+  function countColor(done, total) {
+    return total && done === total ? low : orange;
+  }
+  function drawBox(x, y, state) {
     if (state === "done") {
-      cmds.push("0.05 0.45 0.12 RG 1.3 w 56 " + (b + 3.2) + " m 58 " + (b + 1.4) + " l 61.5 " + (b + 7) + " l S");
+      cmds.push(lime + " rg " + num(x) + " " + num(y) + " 12 12 re f");
+      cmds.push(ink + " RG 1.5 w " + num(x + 2.4) + " " + num(y + 5.2) + " m " + num(x + 5) + " " + num(y + 2.4) + " l " + num(x + 9.6) + " " + num(y + 9.2) + " l S");
     } else if (state === "skip") {
-      cmds.push("0.72 0.14 0.1 RG 1.15 w 56 " + (b + 2) + " m 61 " + (b + 7) + " l S");
-      cmds.push("61 " + (b + 2) + " m 56 " + (b + 7) + " l S");
+      cmds.push(high + " RG 1.2 w " + num(x) + " " + num(y) + " 12 12 re S");
+      cmds.push(num(x + 2.6) + " " + num(y + 2.6) + " m " + num(x + 9.4) + " " + num(y + 9.4) + " l S");
+      cmds.push(num(x + 9.4) + " " + num(y + 2.6) + " m " + num(x + 2.6) + " " + num(y + 9.4) + " l S");
+    } else {
+      cmds.push(text + " RG 1.1 w " + num(x) + " " + num(y) + " 12 12 re S");
     }
-    lines.forEach((ln, i) => {
-      if (i) room(15);
-      write(ln, 11, "F1", 70);
-      y -= 15;
+  }
+  function chip(label, x, y) {
+    const w = 78;
+    const h = 18;
+    paint(pill, pillEdge, x, y, w, h, 9);
+    const tx = x + (w - label.length * 8 * 0.5) / 2;
+    say(label, 8, "F1", tx, y + 5, pillText);
+  }
+  function bar(title, done, total, fill, stroke) {
+    const h = 32;
+    room(h + 46);
+    const y = top - h;
+    paint(fill, stroke, left, y, width, h, 8);
+    say(title, 12, "F2", left + 14, y + 11, text);
+    if (total !== null) {
+      const count = done + "/" + total;
+      say(count, 11, "F2", left + width - 16 - count.length * 11 * 0.55, y + 11, countColor(done, total));
+    }
+    top = y - 10;
+  }
+  function pageLabel(title, done, total) {
+    room(24);
+    top -= 16;
+    say(title, 11, "F2", left + 4, top, text);
+    const count = done + "/" + total;
+    say(count, 10, "F2", left + width - 8 - count.length * 10 * 0.55, top, countColor(done, total));
+    top -= 8;
+  }
+  function itemRow(title, state, level) {
+    const lines = wrapPdf(title, 78);
+    const h = lines.length === 1 ? 28 : 14 + lines.length * 13;
+    room(h + 5);
+    const y = top - h;
+    paint(card, edge, left, y, width, h, 6);
+    drawBox(left + 12, y + (h - 12) / 2, state);
+    const block = lines.length * 13;
+    let ty = y + (h + block) / 2 - 11;
+    lines.forEach(line => {
+      say(line, 10, "F1", left + 32, ty, levelColor(level));
+      ty -= 13;
+    });
+    top = y - 5;
+  }
+  function paragraph(str, size, color, max, font) {
+    wrapPdf(str, max).forEach(line => {
+      room(size + 6);
+      top -= size + 2;
+      say(line, size, font || "F1", left + 4, top, color);
+      top -= 4;
     });
   }
-  room(28);
-  write("Community Resource Progress", 16, "F2", 54);
-  y -= 22;
-  paragraph("Empty box: not done. Check: done. X: you do not use this device or service. An X counts as complete in the total and is marked incomplete for the item.", 10, 54, 95);
-  gap(6);
-  PAGES.forEach(page => {
-    heading(page.title);
+  chip("12/4/2026", 498, 756);
+  chip("Version 1", 498, 732);
+  center("Community Resource: A Beginner Guide", 15, "F2", 700, text);
+  center("To Data Privacy And Security", 15, "F2", 680, text);
+  center("Saved Progress", 13, "F1", 656, sub);
+  cmds.push(muted + " RG 0.6 w 36 640 m 576 640 l S");
+  top = 624;
+  paragraph("Easy is green. Medium is yellow. Moderate is orange. An empty box is not done. A check is done. An X means you do not use that device or service.", 9, muted, 96, "F1");
+  top -= 8;
+  const home = [
+    ["Browser And Online Account Settings", ["chrome", "safari", "firefox", "edge", "email", "passwords", "payments", "social", "oldaccounts", "encryption"]],
+    ["Personal Computer Settings", ["mac", "windows", "exposure", "clean"]],
+    ["Device Settings", ["wifi", "smartdevices", "iphone", "android"]],
+    ["Scams And Personal Safety", ["scams", "family", "physical", "presence"]]
+  ];
+  const byId = {};
+  PAGES.forEach(page => { byId[page.id] = page; });
+  const used = new Set();
+  function showPage(page) {
+    const ids = page.sections.map((_, i) => page.id + ":" + i);
+    pageLabel(page.title, doneOf(ids), ids.length);
     page.sections.forEach((sec, i) => {
       const id = page.id + ":" + i;
       const state = skips.has(id) ? "skip" : checks.has(id) ? "done" : "off";
-      itemRow(sec.heading, state);
+      itemRow(sec.heading, state, sec.level || "easy");
     });
+  }
+  home.forEach(group => {
+    const pages = group[1].map(id => byId[id]).filter(Boolean);
+    pages.forEach(page => used.add(page.id));
+    const ids = pages.flatMap(page => page.sections.map((_, i) => page.id + ":" + i));
+    bar(group[0], doneOf(ids), ids.length, panel, edge);
+    pages.forEach(showPage);
+    top -= 6;
   });
-  heading("Saved Research Topics");
+  PAGES.filter(page => !used.has(page.id)).forEach(showPage);
   const saved = research.filter(id => valid.has(id));
-  if (!saved.length) paragraph("None saved.", 11, 54, 90);
+  bar("Saved Research Topics", 0, null, researchFill, researchEdge);
+  if (!saved.length) paragraph("No topics yet. Use the magnifying glass on an item to save it here.", 10, body, 88, "F1");
   else saved.forEach(id => {
     const parts = id.split(":");
-    const page = PAGES.find(item => item.id === parts[0]);
+    const page = byId[parts[0]];
     const sec = page.sections[Number(parts[1])];
-    room(18);
-    write(sec.heading, 12, "F2", 54);
-    y -= 16;
-    paragraph(page.title, 10, 54, 90);
-    const links = [];
-    if (sec.href) links.push(sec.name + ": " + sec.href);
-    (sec.also || []).forEach(pair => links.push(pair[1] + ": " + pair[0]));
-    links.forEach(link => paragraph(link, 10, 54, 90));
-    gap(6);
+    const lines = [{text: sec.heading, size: 11, font: "F2", color: text, max: 80}];
+    lines.push({text: page.title, size: 9, font: "F1", color: muted, max: 90});
+    if (sec.href) lines.push({text: sec.name + ": " + sec.href, size: 9, font: "F1", color: lime, max: 86});
+    (sec.also || []).forEach(pair => lines.push({text: pair[1] + ": " + pair[0], size: 9, font: "F1", color: lime, max: 86}));
+    const wrapped = [];
+    lines.forEach(line => wrapPdf(line.text, line.max).forEach(part => wrapped.push({text: part, size: line.size, font: line.font, color: line.color})));
+    const h = 16 + wrapped.length * 13;
+    room(h + 6);
+    const y = top - h;
+    paint(pill, pillEdge, left, y, width, h, 8);
+    let ty = top - 16;
+    wrapped.forEach(line => {
+      say(line.text, line.size, line.font, left + 14, ty, line.color);
+      ty -= 13;
+    });
+    top = y - 8;
   });
-  pages.push(cmds.join("\n"));
-  return pages;
+  pagesOut.push(cmds.join("\n"));
+  return pagesOut;
 }
 function progressPdfBytes() {
   const streams = progressPdfStreams();
@@ -1082,7 +1196,8 @@ function progressPdfBytes() {
   objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
   objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
   pages.forEach(page => {
-    objs[page.contentId] = "<< /Length " + page.stream.length + " >>\nstream\n" + page.stream + "\nendstream";
+    const stream = "0.094 0.094 0.094 rg\n0 0 612 792 re f\n" + page.stream;
+    objs[page.contentId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
     objs[page.pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents " + page.contentId + " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>";
   });
   let out = "%PDF-1.4\n";
