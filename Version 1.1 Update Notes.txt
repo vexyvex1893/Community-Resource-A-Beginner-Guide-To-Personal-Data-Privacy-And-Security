@@ -1,0 +1,17 @@
+Version 1.1 Update Notes
+Community Resource: A Beginner Guide To Data Privacy And Security
+December 5, 2026
+
+This version adds five Safari settings. Each item covers the phone and the computer together, using Apple's own pages.
+
+Leave Hide IP Address On
+Leave On Fraudulent Website Warning
+Leave On The Warning For HTTP Sites
+Leave On Advanced Tracking And Fingerprinting Protection
+Ask Before A Site Uses The Camera, Microphone, Or Location
+
+The last item also sets screen sharing to Ask on a computer. On a phone, Apple's page covers the camera, microphone, and location.
+
+The overview now says that updates and improvements will be made as it becomes possible, and that the version number in the top right corner identifies changes. Update notes for each version are kept in a separate document.
+
+Chrome already includes Safe Browsing, Always Use Secure Connections, and site permission settings. Firefox already includes Enhanced Tracking Protection and HTTPS-Only Mode. Those pages were not changed in this version.
